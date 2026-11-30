@@ -1,0 +1,23 @@
+; Initial vector at addresses 100..106: 0, 1, 3, 7, 15, 31, 255.
+LOAD 100, 0
+LOAD 101, 1
+LOAD 102, 3
+LOAD 103, 7
+LOAD 104, 15
+LOAD 105, 31
+LOAD 106, 255
+; Cell 0 stores a pointer to the current vector element.
+LOAD 0, 100
+POPCNT 0, 100
+LOAD 0, 101
+POPCNT 0, 101
+LOAD 0, 102
+POPCNT 0, 102
+LOAD 0, 103
+POPCNT 0, 103
+LOAD 0, 104
+POPCNT 0, 104
+LOAD 0, 105
+POPCNT 0, 105
+LOAD 0, 106
+POPCNT 0, 106

@@ -6,11 +6,11 @@ Python 3.9 или новее. Внешние библиотеки не нужн�
 ## Этап 1: промежуточное представление
 
 Ассемблер принимает исходный текст, путь выходного бинарного файла
-и флаг `--test`. На первом этапе выходной файл ещё не создаётся.
-В тестовом режиме выводятся поля A, B, C, D из спецификации.
+и флаг `--ir`. Он выводит поля A, B, C, D из спецификации.
+Первый коммит проекта содержит версию только этого этапа.
 
 ```sh
-python3 src/assembler.py examples/spec_tests.asm build/spec.bin --test
+python3 src/assembler.py examples/spec_tests.asm build/spec.bin --ir
 python3 -B -m unittest discover -s tests -v
 ```
 
@@ -78,7 +78,7 @@ python3 src/interpreter.py build/copy.bin build/copy.csv --start 200 --end 204
 
 Ожидаемые значения: `10, 20, 30, 40, 50` по адресам 200–204.
 Исходный массив 100–104 сохраняется. Используются LOAD, READ и WRITE.
-Операция POPCNT на этом этапе ещё не выполняется.
+В коммите третьего этапа POPCNT ещё не выполняется.
 
 Команды хранятся в отдельном неизменяемом объекте bytes, данные —
 в разреженной памяти (словаре). Незаписанные ячейки равны нулю.
@@ -111,3 +111,41 @@ python3 src/interpreter.py build/popcnt.bin build/popcnt.csv --start 200 --end 2
 `VirtualMachine.popcnt(pointer, target)` сначала читает адрес из ячейки
 pointer, затем число по этому адресу, затем записывает результат в target.
 Порядок чтения позволяет записывать ответ на место исходного числа.
+
+## Этап 5: вектор из семи чисел
+
+Три программы содержат по семь LOAD для исходного вектора и семь пар
+`LOAD указателя`, `POPCNT` для записи результата в те же ячейки 100–106.
+У машины нет цикла или перехода, поэтому семь операций выписаны явно.
+
+| Программа | Исходный вектор | Итог в CSV |
+| --- | --- | --- |
+| `vector_zeros_and_masks` | 0, 1, 3, 7, 15, 31, 255 | 0, 1, 2, 3, 4, 5, 8 |
+| `vector_mixed` | 13, 42, 85, 128, 1023, 65535, 134217727 | 3, 3, 4, 1, 10, 16, 27 |
+| `vector_powers` | 2, 4, 8, 16, 32, 64, 128 | 1, 1, 1, 1, 1, 1, 1 |
+
+Пример запуска на Mac/Linux из корня проекта:
+
+```sh
+python3 src/assembler.py examples/vector_mixed.asm build/vector.bin --test
+python3 src/interpreter.py build/vector.bin build/vector.csv --start 100 --end 106
+python3 -B -m unittest discover -s tests -v
+```
+
+В Windows PowerShell из корня проекта:
+
+```powershell
+py -3 src\assembler.py examples\vector_mixed.asm build\vector.bin --test
+py -3 src\interpreter.py build\vector.bin build\vector.csv --start 100 --end 106
+py -3 -B -m unittest discover -s tests -v
+```
+
+Чтобы запустить другой пример, поменяйте имя исходного `.asm` в первой
+команде. Вторая команда сохраняет CSV; его можно открыть в VS Code.
+`tests/test_vector_cli.py` дополнительно проверяет весь путь от текста
+до семи значений в дампе для каждого из трёх примеров.
+
+Команды-обёртки: `sh run.sh assemble ...`, `sh run.sh interpret ...`,
+`sh run.sh test`; в Windows — `.\run.bat` с теми же аргументами.
+При переключении на старый коммит используются документация и код
+соответствующего этапа. История: `git log --oneline`.
