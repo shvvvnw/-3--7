@@ -1,5 +1,6 @@
 """Virtual machine with separate immutable code and mutable data memory."""
 
+from alu import popcount
 from codec import decode_program
 from memory import Memory
 
@@ -14,6 +15,7 @@ class VirtualMachine:
             "LOAD": self.load,
             "READ": self.read,
             "WRITE": self.write,
+            "POPCNT": self.popcnt,
         }
 
     def load(self, address, constant):
@@ -43,3 +45,9 @@ class VirtualMachine:
             except ValueError as error:
                 raise ValueError(f"Команда {count}: {error}") from error
         return count
+
+    def popcnt(self, pointer, target):
+        """POPCNT B,C: M[C] = popcount(M[M[B]])."""
+        address = self.memory.read(pointer)
+        value = self.memory.read(address)
+        self.memory.write(target, popcount(value))

@@ -97,3 +97,17 @@ python3 src/interpreter.py build/copy.bin build/copy.csv --start 200 --end 204
 - `vm.py`: `VirtualMachine.load/read/write` — команды памяти;
   `execute` — цикл декодирования и исполнения, возвращает число команд.
 - `interpreter.py`: `arguments`, `main` — бинарник, путь дампа и диапазон.
+
+## Этап 4: АЛУ и POPCNT
+
+```sh
+python3 src/assembler.py examples/popcnt.asm build/popcnt.bin
+python3 src/interpreter.py build/popcnt.bin build/popcnt.csv --start 200 --end 202
+```
+
+Результат по адресам 200–202: `3, 0, 27` для чисел `13, 0, 134217727`.
+`alu.popcount(value)` считает единичные биты, каждый раз сбрасывая младший
+единичный бит операцией `value &= value - 1`.
+`VirtualMachine.popcnt(pointer, target)` сначала читает адрес из ячейки
+pointer, затем число по этому адресу, затем записывает результат в target.
+Порядок чтения позволяет записывать ответ на место исходного числа.
